@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SymptomSense — AI Health Assistant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f2ee;
+      --surface: #fffdf9;
+      --surface2: #f0ede8;
+      --border: #e0dbd3;
+      --text: #1a1714;
+      --text-muted: #7a746c;
+      --accent: #2d6a4f;
+      --accent-light: #d8f3dc;
+      --accent-hover: #1b4332;
+      --warn: #b5451b;
+      --warn-light: #fde8e0;
+      --shadow: 0 2px 16px rgba(26,23,20,0.08);
+      --radius: 14px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 60px;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .logo-mark {
+      width: 40px; height: 40px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-size: 20px;
+    }
+    .logo-text h1 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.4rem;
+      font-weight: 400;
+      letter-spacing: -0.3px;
+    }
+    .logo-text p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .edu-badge {
+      margin-left: auto;
+      background: var(--warn-light);
+      color: var(--warn);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.04em;
+    }
+
+    /* Main layout */
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 24px 0;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 48px 0 36px;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero h2 {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+      margin-bottom: 14px;
+    }
+    .hero h2 em { font-style: italic; color: var(--accent); }
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 460px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* Form card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: var(--shadow);
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    .card label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.97rem;
+      color: var(--text);
+      resize: vertical;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--accent); }
+    textarea::placeholder { color: var(--text-muted); }
+
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .chip {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .chip:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      align-items: center;
+    }
+    button[type="submit"] {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    button[type="submit"]:hover { background: var(--accent-hover); }
+    button[type="submit"]:active { transform: scale(0.98); }
+    button[type="submit"]:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-clear {
+      background: none;
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .btn-clear:hover { border-color: var(--text-muted); color: var(--text); }
+
+    /* Result */
+    #result-section {
+      margin-top: 28px;
+      display: none;
+      animation: fadeUp 0.4s ease both;
+    }
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .result-header h3 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.3rem;
+      font-weight: 400;
+    }
+    .result-body {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      line-height: 1.75;
+      font-size: 0.97rem;
+      white-space: pre-wrap;
+      box-shadow: var(--shadow);
+    }
+    .result-body .disclaimer {
+      background: var(--warn-light);
+      border-left: 3px solid var(--warn);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--warn);
+      margin-top: 16px;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .loading .spinner { display: block; }
+    .loading .btn-text { display: none; }
+
+    /* History */
+    #history-section {
+      margin-top: 48px;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+    .section-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.3rem;
+      font-weight: 400;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .history-list { display: flex; flex-direction: column; gap: 10px; }
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      cursor: pointer;
+      transition: box-shadow 0.18s, border-color 0.18s;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .history-item:hover { border-color: var(--accent); box-shadow: 0 2px 12px rgba(45,106,79,0.1); }
+    .history-item-left { flex: 1; min-width: 0; }
+    .history-symptoms {
+      font-weight: 500;
+      font-size: 0.93rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .history-time {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .btn-del {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: color 0.15s, background 0.15s;
+      flex-shrink: 0;
+    }
+    .btn-del:hover { color: var(--warn); background: var(--warn-light); }
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      padding: 24px 0;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(26,23,20,0.45);
+      z-index: 100;
+      place-items: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: grid; }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 28px 30px;
+      max-width: 600px; width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      position: relative;
+      animation: fadeUp 0.25s ease;
+      box-shadow: 0 8px 40px rgba(26,23,20,0.18);
+    }
+    .modal-close {
+      position: absolute; top: 16px; right: 18px;
+      background: none; border: none;
+      font-size: 1.4rem; cursor: pointer;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+    .modal-symptoms {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .modal-body {
+      white-space: pre-wrap;
+      font-size: 0.92rem;
+      line-height: 1.72;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">🩺</div>
+  <div class="logo-text">
+    <h1>SymptomSense</h1>
+    <p>AI Health Assistant</p>
+  </div>
+  <span class="edu-badge">Educational Only</span>
+</header>
+
+<main>
+  <div class="hero">
+    <h2>Describe your symptoms,<br>get <em>informed guidance</em></h2>
+    <p>Enter your symptoms below and our AI will suggest possible conditions and recommended next steps.</p>
+  </div>
+
+  <div class="card">
+    <label for="symptoms">Your Symptoms</label>
+    <textarea id="symptoms" placeholder="e.g. I have a sore throat, mild fever since yesterday, and feel fatigued..."></textarea>
+    <div class="examples">
+      <span class="chip" onclick="fillExample(this)">Headache + nausea</span>
+      <span class="chip" onclick="fillExample(this)">Chest tightness + shortness of breath</span>
+      <span class="chip" onclick="fillExample(this)">Itchy skin rash + sneezing</span>
+      <span class="chip" onclick="fillExample(this)">Joint pain + morning stiffness</span>
+    </div>
+    <div class="btn-row">
+      <button type="submit" id="analyzeBtn" onclick="analyzeSymptoms()">
+        <span class="btn-text">Analyze Symptoms</span>
+        <span class="spinner"></span>
+      </button>
+      <button type="button" class="btn-clear" onclick="clearForm()">Clear</button>
+    </div>
+  </div>
+
+  <div id="result-section">
+    <div class="result-header">
+      <span>🔍</span>
+      <h3>Analysis Result</h3>
+    </div>
+    <div class="result-body" id="result-body"></div>
+  </div>
+
+  <div id="history-section">
+    <div class="section-title">
+      <span>🕒</span> Recent Queries
+    </div>
+    <div class="history-list" id="history-list">
+      <p class="empty-state">No queries yet.</p>
+    </div>
+  </div>
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModalDirect()">×</button>
+    <div class="modal-symptoms" id="modal-symptoms"></div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+  async function analyzeSymptoms() {
+    const symptoms = document.getElementById("symptoms").value.trim();
+    if (!symptoms) { alert("Please describe your symptoms first."); return; }
+
+    const btn = document.getElementById("analyzeBtn");
+    btn.disabled = true;
+    btn.classList.add("loading");
+
+    try {
+      const res = await fetch("/api/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ symptoms })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+
+      const section = document.getElementById("result-section");
+      const body = document.getElementById("result-body");
+
+      // Separate disclaimer line
+      const text = data.result;
+      const disclaimerIndex = text.indexOf("⚠️ DISCLAIMER");
+      if (disclaimerIndex !== -1) {
+        const main = text.slice(0, disclaimerIndex).trim();
+        const disclaimer = text.slice(disclaimerIndex).trim();
+        body.innerHTML = `<div>${escapeHtml(main)}</div><div class="disclaimer">${escapeHtml(disclaimer)}</div>`;
+      } else {
+        body.textContent = text;
+      }
+
+      section.style.display = "block";
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+      loadHistory();
+    } catch (err) {
+      alert("Error: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove("loading");
+    }
+  }
+
+  async function loadHistory() {
+    const res = await fetch("/api/history");
+    const rows = await res.json();
+    const list = document.getElementById("history-list");
+    if (!rows.length) { list.innerHTML = '<p class="empty-state">No queries yet.</p>'; return; }
+    list.innerHTML = rows.map(r => `
+      <div class="history-item" onclick="showModal(${r.id}, \`${escapeForAttr(r.symptoms)}\`, \`${escapeForAttr(r.response)}\`)">
+        <div class="history-item-left">
+          <div class="history-symptoms">${escapeHtml(r.symptoms)}</div>
+          <div class="history-time">${new Date(r.created_at).toLocaleString()}</div>
+        </div>
+        <button class="btn-del" title="Delete" onclick="deleteRecord(event, ${r.id})">🗑</button>
+      </div>`).join("");
+  }
+
+  async function deleteRecord(e, id) {
+    e.stopPropagation();
+    await fetch(`/api/history/${id}`, { method: "DELETE" });
+    loadHistory();
+  }
+
+  function showModal(id, symptoms, response) {
+    document.getElementById("modal-symptoms").textContent = symptoms;
+    const body = document.getElementById("modal-body");
+    const disclaimerIndex = response.indexOf("⚠️ DISCLAIMER");
+    if (disclaimerIndex !== -1) {
+      body.innerHTML = `<div>${escapeHtml(response.slice(0, disclaimerIndex).trim())}</div><div class="disclaimer" style="margin-top:14px;background:#fde8e0;border-left:3px solid #b5451b;padding:10px 14px;border-radius:6px;font-size:.83rem;color:#b5451b">${escapeHtml(response.slice(disclaimerIndex))}</div>`;
+    } else {
+      body.textContent = response;
+    }
+    document.getElementById("modal").classList.add("open");
+  }
+
+  function closeModal(e) { if (e.target === document.getElementById("modal")) closeModalDirect(); }
+  function closeModalDirect() { document.getElementById("modal").classList.remove("open"); }
+
+  function fillExample(el) {
+    document.getElementById("symptoms").value = el.textContent;
+  }
+  function clearForm() {
+    document.getElementById("symptoms").value = "";
+    document.getElementById("result-section").style.display = "none";
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function escapeForAttr(str) {
+    return str.replace(/`/g,"\\`").replace(/\$/g,"\\$");
+  }
+
+  loadHistory();
+</script>
+</body>
+</html>
